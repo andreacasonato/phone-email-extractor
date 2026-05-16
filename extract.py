@@ -2,38 +2,35 @@
 """Phone & Email Extractor: extract contact info from text or a file."""
 
 import argparse
+import re
 from pathlib import Path
 import pyperclip
 
 
-# Read text from a file or clipboard depending on what the user passed
 def get_text(file_path: str | None) -> str | None:
-
-    # If a file path was given, read from it
     if file_path:
         path = Path(file_path).resolve()
-
-        # Make sure file exists
         if not path.exists():
             print(f"Error: '{path}' does not exist.")
             return None
-
-        # Make sure it's a .txt file
         if path.suffix.lower() != ".txt":
             print("Error: only .txt files are supported.")
             return None
-
-        # Open and read the entire file as a single string
         with open(path, "r", encoding="utf-8") as f:
             return f.read()
 
-    # No file given —> read from clipboard instead
     text = pyperclip.paste()
     if not text.strip():
         print("Clipboard is empty. Copy some text first.")
         return None
-
     return text
+
+
+# Find all email addresses in the text
+def extract_emails(text: str) -> list:
+    pattern = r"[\w\.-]+@[\w\.-]+\.[a-z]{2,}"
+    # re.IGNORECASE means .COM and .com are both matched
+    return re.findall(pattern, text, re.IGNORECASE)
 
 
 def main():
@@ -51,8 +48,11 @@ def main():
     if not text:
         return
 
-    print(f"Read {len(text)} characters.")
-    print(f"Preview: {text[:80]}{'...' if len(text) > 80 else ''}")
+    emails = extract_emails(text)
+
+    print(f"\nEmails found: {len(emails)}")
+    for email in emails:
+        print(f"  {email}")
 
 
 if __name__ == "__main__":
