@@ -26,11 +26,20 @@ def get_text(file_path: str | None) -> str | None:
     return text
 
 
-# Find all email addresses in the text
 def extract_emails(text: str) -> list:
     pattern = r"[\w\.-]+@[\w\.-]+\.[a-z]{2,}"
-    # re.IGNORECASE means .COM and .com are both matched
     return re.findall(pattern, text, re.IGNORECASE)
+
+
+# Find all phone numbers in the text
+def extract_phones(text: str) -> list:
+    pattern = r"\+?[\d\s\-\.\(\)]{7,20}"
+
+    matches = re.findall(pattern, text)
+
+    # Strip whitespace from each match.
+    # This allows leading/trailing spaces to clean them up before returning
+    return [match.strip() for match in matches]
 
 
 def main():
@@ -49,10 +58,15 @@ def main():
         return
 
     emails = extract_emails(text)
+    phones = extract_phones(text)
 
     print(f"\nEmails found: {len(emails)}")
     for email in emails:
         print(f"  {email}")
+
+    print(f"\nPhone numbers found: {len(phones)}")
+    for phone in phones:
+        print(f"  {phone}")
 
 
 if __name__ == "__main__":
