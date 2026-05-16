@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Phone & Email Extractor: extract contact info from text or a file."""
+"""
+Phone & Email Extractor: extract contact info from text or a file.
+
+Usage:
+    python3 extract.py
+    python3 extract.py <file.txt>
+
+Output is saved to results.txt in the same folder.
+"""
 
 import argparse
 import re
@@ -37,11 +45,29 @@ def extract_phones(text: str) -> list:
     return [match.strip() for match in matches]
 
 
-# Remove duplicates and sort results
 def deduplicate(items: list) -> list:
-    # set() removes duplicates, sorted() puts them in alphabetical order
-    # list() converts the set back into a list so we can loop over it
     return sorted(list(set(items)))
+
+
+# Write results to a .txt file
+def save_results(emails: list, phones: list, output_path: Path) -> None:
+    # "w" = write mode: creates the file if missing, overwrites if it exists
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write("EMAILS\n")
+        f.write("------\n")
+        if emails:
+            for email in emails:
+                f.write(f"{email}\n")
+        else:
+            f.write("None found.\n")
+
+        f.write("\nPHONE NUMBERS\n")
+        f.write("-------------\n")
+        if phones:
+            for phone in phones:
+                f.write(f"{phone}\n")
+        else:
+            f.write("None found.\n")
 
 
 def main():
@@ -54,3 +80,32 @@ def main():
         help="Path to a text file (optional, reads clipboard if omitted)"
     )
     args = parser.parse_args()
+
+    text = get_text(args.file)
+    if not text:
+        return
+
+    emails = deduplicate(extract_emails(text))
+    phones = deduplicate(extract_phones(text))
+
+    if not emails and not phones:
+        print("No emails or phone numbers found.")
+        return
+
+    # Print to terminal
+    print(f"\nEmails found: {len(emails)}")
+    for email in emails:
+        print(f"  {email}")
+
+    print(f"\nPhone numbers found: {len(phones)}")
+    for phone in phones:
+        print(f"  {phone}")
+
+    # Save to results.txt next to the script
+    output_path = Path(__file__).parent / "results.txt"
+    save_results(emails, phones, output_path)
+    print(f"\nSaved to {output_path}")
+
+
+if __name__ == "__main__":
+    main()
