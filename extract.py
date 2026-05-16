@@ -31,15 +31,17 @@ def extract_emails(text: str) -> list:
     return re.findall(pattern, text, re.IGNORECASE)
 
 
-# Find all phone numbers in the text
 def extract_phones(text: str) -> list:
     pattern = r"\+?[\d\s\-\.\(\)]{7,20}"
-
     matches = re.findall(pattern, text)
-
-    # Strip whitespace from each match.
-    # This allows leading/trailing spaces to clean them up before returning
     return [match.strip() for match in matches]
+
+
+# Remove duplicates and sort results
+def deduplicate(items: list) -> list:
+    # set() removes duplicates, sorted() puts them in alphabetical order
+    # list() converts the set back into a list so we can loop over it
+    return sorted(list(set(items)))
 
 
 def main():
@@ -52,22 +54,3 @@ def main():
         help="Path to a text file (optional, reads clipboard if omitted)"
     )
     args = parser.parse_args()
-
-    text = get_text(args.file)
-    if not text:
-        return
-
-    emails = extract_emails(text)
-    phones = extract_phones(text)
-
-    print(f"\nEmails found: {len(emails)}")
-    for email in emails:
-        print(f"  {email}")
-
-    print(f"\nPhone numbers found: {len(phones)}")
-    for phone in phones:
-        print(f"  {phone}")
-
-
-if __name__ == "__main__":
-    main()
